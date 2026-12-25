@@ -8,6 +8,7 @@ from langchain_core.vectorstores import InMemoryVectorStore
 from streamlit.testing.v1 import AppTest
 
 import app.graph.builder as builder
+import app.providers.embeddings as embeddings
 from app.config import ROOT, get_settings
 from app.retrieval.retriever import get_retriever
 
@@ -26,7 +27,7 @@ def fresh_state():
 @pytest.fixture
 def offline_app(monkeypatch, tmp_path):
     """The app with a dummy key, an empty temporary store and a scripted fake LLM."""
-    monkeypatch.setenv("OPENAI_API_KEY", "sk-test-not-a-real-key")
+    monkeypatch.setenv("GROQ_API_KEY", "gsk-test-not-a-real-key")
     monkeypatch.setenv("CHROMA_PATH", str(tmp_path / "chroma"))
 
     def fake_build_graph(llm, retriever):
@@ -34,17 +35,21 @@ def offline_app(monkeypatch, tmp_path):
         empty = InMemoryVectorStore(DeterministicFakeEmbedding(size=8))
         return real_build_graph(fake_llm, get_retriever(empty, top_k=1))
 
+    # never load or download the real embedding model in tests
+    monkeypatch.setattr(
+        embeddings, "get_embeddings", lambda settings: DeterministicFakeEmbedding(size=8)
+    )
     real_build_graph = builder.build_graph
     monkeypatch.setattr(builder, "build_graph", fake_build_graph)
     return AppTest.from_file(APP, default_timeout=60)
 
 
 def test_missing_key_shows_setup_instructions(monkeypatch):
-    monkeypatch.setenv("OPENAI_API_KEY", "")  # environment beats .env
+    monkeypatch.setenv("GROQ_API_KEY", "")  # environment beats .env
     app = AppTest.from_file(APP, default_timeout=60).run()
 
     assert not app.exception
-    assert "OPENAI_API_KEY is not set" in app.error[0].value
+    assert "GROQ_API_KEY is not set" in app.error[0].value
 
 
 def test_empty_knowledge_base(offline_app):

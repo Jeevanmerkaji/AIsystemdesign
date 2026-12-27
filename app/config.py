@@ -25,12 +25,12 @@ class Settings(BaseSettings):
 
     app_name: str = "DocuMind"
 
-    # ---- OpenAI ----
+    # ---- Groq (chat) and a local Hugging Face model (embeddings) ----
     # SecretStr hides the key when printed or logged: it shows '**********'.
-    openai_api_key: SecretStr | None = None
-    llm_model: str = "gpt-4o-mini"
+    groq_api_key: SecretStr | None = None
+    llm_model: str = "openai/gpt-oss-120b"
     temperature: float = 0.0
-    embedding_model: str = "text-embedding-3-small"
+    embedding_model: str = "sentence-transformers/all-MiniLM-L6-v2"
 
     # ---- Vector store ----
     vector_store: Literal["chroma", "qdrant"] = "chroma"  # which database to use

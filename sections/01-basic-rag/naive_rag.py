@@ -16,16 +16,17 @@ from dotenv import load_dotenv
 from langchain_core.documents import Document
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.vectorstores import InMemoryVectorStore
-from langchain_openai import ChatOpenAI, OpenAIEmbeddings
+from langchain_groq import ChatGroq
+from langchain_huggingface import HuggingFaceEmbeddings
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 
 sys.stdout.reconfigure(encoding="utf-8")  # print emojis safely on Windows consoles
 
 ROOT = Path(__file__).resolve().parents[2]
-load_dotenv(ROOT / ".env")  # puts OPENAI_API_KEY into the environment
+load_dotenv(ROOT / ".env")  # puts GROQ_API_KEY into the environment
 
-llm = ChatOpenAI(model="gpt-4o-mini", temperature=0)
-embeddings = OpenAIEmbeddings(model="text-embedding-3-small")
+llm = ChatGroq(model="openai/gpt-oss-120b", temperature=0)
+embeddings = HuggingFaceEmbeddings(model_name="sentence-transformers/all-MiniLM-L6-v2")
 
 # 1. LOAD: read every markdown file into LangChain Documents
 documents = []

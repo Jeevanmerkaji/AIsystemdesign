@@ -32,7 +32,7 @@ QUERY = [
     ("Question", "+ \"Search only in\"\nfilter", True),
     ("LangGraph", "graph/builder.py", False),
     ("Retriever", "top-k\n+ metadata filters", True),
-    ("Generator", "prompt + ChatOpenAI", False),
+    ("Generator", "prompt + ChatGroq", False),
     ("Answer", "cites file · page\n· row · section", False),
 ]
 
